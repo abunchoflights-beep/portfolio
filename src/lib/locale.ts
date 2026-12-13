@@ -1,13 +1,13 @@
 export type Locale = "en" | "es";
 
 export const LOCALE_COOKIE = "portfolio_locale";
+export const GEO_COUNTRY_COOKIE = "portfolio_geo_country";
+export const ROOT_REDIRECT_COOKIE = "portfolio_from_root";
 
 /**
  * Countries where Spanish is the primary/majority spoken language.
- * Explicitly prioritizes Colombia (CO), Mexico (MX), and Spain (ES),
+ * Explicitly covers Colombia (CO), Mexico (MX), and Spain (ES),
  * along with the rest of Spanish-speaking Latin America & Equatorial Guinea.
- * All other countries (where English is spoken more than Spanish or is the
- * international default) default to English unless overridden.
  */
 export const SPANISH_COUNTRIES = new Set([
   "CO", // Colombia
@@ -33,22 +33,58 @@ export const SPANISH_COUNTRIES = new Set([
   "VE", // Venezuela
 ]);
 
+const LATAM_SPAIN_LANG_TAGS = new Set([
+  "es-co",
+  "es-mx",
+  "es-es",
+  "es-419",
+  "es-ar",
+  "es-cl",
+  "es-pe",
+  "es-ec",
+  "es-ve",
+  "es-uy",
+  "es-py",
+  "es-bo",
+  "es-cr",
+  "es-pa",
+  "es-gt",
+  "es-hn",
+  "es-sv",
+  "es-ni",
+  "es-do",
+  "es-cu",
+  "es-pr",
+]);
+
 export function isLocale(value: string | undefined | null): value is Locale {
   return value === "en" || value === "es";
 }
 
+export function isSpanishCountry(country: string | undefined | null): boolean {
+  if (!country) return false;
+  return SPANISH_COUNTRIES.has(country.trim().toUpperCase());
+}
+
+export function isLatamOrSpainLanguageTag(tag: string | undefined | null): boolean {
+  if (!tag) return false;
+  return LATAM_SPAIN_LANG_TAGS.has(tag.trim().toLowerCase().replace("_", "-"));
+}
+
 /**
  * Parses an HTTP `Accept-Language` header respecting `q`-values and returns the
- * primary base language subtag (e.g., `"en"`, `"es"`), or `null` if absent.
+ * normalized full tag (e.g., `"es-co"`, `"en-us"`) and base subtag (`"es"`, `"en"`).
  */
-export function parsePrimaryAcceptLanguage(header: string | undefined | null): string | null {
+export function parsePrimaryAcceptLanguage(
+  header: string | undefined | null
+): { tag: string; base: string } | null {
   if (!header) return null;
 
   const parsed = header
     .split(",")
     .map((part, idx) => {
       const [rawTag, ...params] = part.trim().split(";");
-      const tag = rawTag?.trim().toLowerCase();
+      const tag = rawTag?.trim().toLowerCase().replace("_", "-");
       if (!tag || tag === "*") return null;
 
       let q = 1;
@@ -59,12 +95,13 @@ export function parsePrimaryAcceptLanguage(header: string | undefined | null): s
           if (!Number.isNaN(n)) q = n;
         }
       }
-      return { base: tag.split("-")[0], q, idx };
+      const base = tag.split("-")[0];
+      return { tag, base, q, idx };
     })
-    .filter((item): item is { base: string; q: number; idx: number } => item !== null && item.q > 0)
+    .filter((item): item is { tag: string; base: string; q: number; idx: number } => item !== null && item.q > 0)
     .sort((a, b) => b.q - a.q || a.idx - b.idx);
 
-  return parsed[0]?.base ?? null;
+  return parsed[0] ? { tag: parsed[0].tag, base: parsed[0].base } : null;
 }
 
 /**
@@ -73,8 +110,10 @@ export function parsePrimaryAcceptLanguage(header: string | undefined | null): s
  * 2. Browser / device primary language in English -> English (`"en"`).
  * 3. Visitor country (`x-vercel-ip-country` / `cf-ipcountry`):
  *    - Colombia, Mexico, Spain (and Spanish-majority countries) -> Spanish (`"es"`).
- *    - English-majority / other countries -> English (`"en"`).
- * 4. Local fallback when no country header is present -> honor Spanish browser language, else English.
+ *    - Non-Spanish countries (e.g., US, GB, CA, AU): if the browser explicitly reports a
+ *      Spanish country tag like `es-CO` / `es-MX` / `es-ES` / `es-419` (e.g. mobile carrier
+ *      IP geolocating abroad), use `"es"`; otherwise default to `"en"`.
+ * 4. Local / no-geo fallback -> honor Spanish browser language, else English.
  */
 export function detectLocale(params: {
   cookieLocale?: string | null;
@@ -85,17 +124,23 @@ export function detectLocale(params: {
     return params.cookieLocale;
   }
 
-  const browserLang = parsePrimaryAcceptLanguage(params.acceptLanguage);
-  if (browserLang === "en") {
+  const primary = parsePrimaryAcceptLanguage(params.acceptLanguage);
+  if (primary?.base === "en") {
     return "en";
   }
 
   const country = params.country?.trim().toUpperCase();
   if (country) {
-    return SPANISH_COUNTRIES.has(country) ? "es" : "en";
+    if (SPANISH_COUNTRIES.has(country)) {
+      return "es";
+    }
+    if (primary && isLatamOrSpainLanguageTag(primary.tag)) {
+      return "es";
+    }
+    return "en";
   }
 
-  if (browserLang === "es") {
+  if (primary?.base === "es") {
     return "es";
   }
 
