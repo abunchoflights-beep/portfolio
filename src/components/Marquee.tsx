@@ -3,8 +3,8 @@
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/gsap";
 
-const ROW_A = ["Next.js", "React", "TypeScript", "Node.js", "Supabase", "PostgreSQL", "MongoDB", "Vercel"];
-const ROW_B = ["AI Agents", "RAG", "Automations", "GSAP", "Tailwind", "Express", "Railway", "Realtime"];
+const ROW_A = ["Next.js", "React", "TypeScript", "Node.js", "Supabase", "PostgreSQL", "MongoDB", "Vercel", "AWS"];
+const ROW_B = ["AI Agents", "RAG", "Automations", "GSAP", "Tailwind", "Express", "Railway", "Realtime", "Nest.js"];
 
 function Row({ items, className }: { items: string[]; className: string }) {
   return (
