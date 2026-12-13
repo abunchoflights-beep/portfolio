@@ -2,22 +2,18 @@
 
 import { useRef } from "react";
 import { gsap, useIsoLayoutEffect } from "@/lib/gsap";
-
-const STATS = [
-  { from: 0, to: 8, pad: 2, prefix: "", suffix: "+", label: "Systems shipped to production" },
-  { from: 999, to: 100, pad: 0, prefix: "<", suffix: "ms", label: "Typical API latency" },
-  { from: 0, to: 100, pad: 0, prefix: "", suffix: "%", label: "Code ownership for every client" },
-  { from: 1990, to: 2017, pad: 0, prefix: "", suffix: "", label: "Writing code since" },
-];
+import { useLocale } from "./LocaleContext";
 
 export default function Stats() {
+  const { t } = useLocale();
   const rootRef = useRef<HTMLElement>(null);
 
   useIsoLayoutEffect(() => {
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>(".st-item").forEach((item, i) => {
         const num = item.querySelector<HTMLElement>(".st-num");
-        const s = STATS[i];
+        const s = t.stats.items[i];
+        if (!s) return;
         const obj = { v: s.from };
         const render = () => {
           if (num) num.textContent = String(Math.round(obj.v)).padStart(s.pad, "0");
@@ -46,12 +42,12 @@ export default function Stats() {
       });
     }, rootRef);
     return () => ctx.revert();
-  }, []);
+  }, [t.stats.items]);
 
   return (
-    <section ref={rootRef} aria-label="Numbers" className="relative w-full px-6 py-24 md:py-36">
+    <section ref={rootRef} aria-label={t.stats.aria} className="relative w-full px-6 py-24 md:py-36">
       <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 gap-y-14 md:grid-cols-4 md:gap-x-10">
-        {STATS.map((s) => (
+        {t.stats.items.map((s) => (
           <div key={s.label} className="st-item">
             <div className="st-line mb-6 h-px w-full origin-left bg-gradient-to-r from-white/30 to-white/0" />
             <div className="flex items-baseline text-[clamp(2.75rem,6vw,5.5rem)] font-semibold leading-none tracking-[-0.06em] text-white tabular-nums">

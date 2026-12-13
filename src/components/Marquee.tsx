@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/gsap";
+import { useLocale } from "./LocaleContext";
 
 const ROW_A = ["Next.js", "React", "TypeScript", "Node.js", "Supabase", "PostgreSQL", "MongoDB", "Vercel", "AWS"];
 const ROW_B = ["AI Agents", "RAG", "Automations", "GSAP", "Tailwind", "Express", "Railway", "Realtime", "Nest.js"];
@@ -23,6 +24,7 @@ function Row({ items, className }: { items: string[]; className: string }) {
 }
 
 export default function Marquee() {
+  const { t } = useLocale();
   const rootRef = useRef<HTMLElement>(null);
 
   useIsoLayoutEffect(() => {
@@ -60,7 +62,7 @@ export default function Marquee() {
   return (
     <section
       ref={rootRef}
-      aria-label="Technologies"
+      aria-label={t.marquee.aria}
       className="relative w-full overflow-hidden border-y border-white/[0.06] py-10 [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)] md:py-14"
     >
       <div className="mq-track flex flex-col gap-2 md:gap-4">

@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Layers, LayoutGrid, Monitor, Sparkles, X } from "lucide-react";
 import { gsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/gsap";
-import { PROJECT_FILTERS, PROJECTS, type Project, type ProjectFilter } from "@/data/projects";
+import { getProjectFilters, getProjects, type Project, type ProjectFilter } from "@/data/projects";
+import type { Dictionary } from "@/data/dictionary";
+import { useLocale } from "./LocaleContext";
 
 function getSurfaceClasses(surface: Project["surface"]) {
   switch (surface) {
@@ -60,11 +62,13 @@ function StackCard({
   project,
   index,
   total,
+  copy,
   onInspect,
 }: {
   project: Project;
   index: number;
   total: number;
+  copy: Dictionary["work"];
   onInspect: (p: Project) => void;
 }) {
   const [screenIdx, setScreenIdx] = useState(0);
@@ -99,7 +103,7 @@ function StackCard({
                 <div className="flex items-center gap-2">
                   {project.poweredByBeliv && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#7C3AED] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-                      <Sparkles className="h-2.5 w-2.5" /> xBeliv
+                      <Sparkles className="h-2.5 w-2.5" /> {copy.poweredShort}
                     </span>
                   )}
                   <span className={`font-mono text-[12px] ${s.subtle}`}>
@@ -138,7 +142,7 @@ function StackCard({
                     onClick={() => onInspect(project)}
                     className={`inline-flex h-10 items-center gap-2 rounded-full px-5 text-[13px] font-semibold transition-all duration-300 ${s.btnPrimary}`}
                   >
-                    Case Study
+                    {copy.caseStudy}
                   </button>
                   <a
                     href={project.link}
@@ -161,7 +165,7 @@ function StackCard({
                 href={project.link}
                 target="_blank"
                 rel="noreferrer"
-                data-cursor="Visit"
+                data-cursor={copy.cursorVisit}
                 className="block h-full w-full"
               >
                 <div className="wc-img absolute inset-x-0 -inset-y-[6%] will-change-transform">
@@ -195,7 +199,7 @@ function StackCard({
                     ))}
                   </div>
                   <span className="hidden items-center gap-1.5 pr-2 font-mono text-[11px] text-white/50 sm:flex">
-                    <Monitor className="h-3 w-3" /> 3 System Screens
+                    <Monitor className="h-3 w-3" /> {copy.screensCount}
                   </span>
                 </div>
               )}
@@ -213,16 +217,17 @@ function StackCard({
 function BentoCard({
   project,
   index,
+  copy,
   onInspect,
 }: {
   project: Project;
   index: number;
+  copy: Dictionary["work"];
   onInspect: (p: Project) => void;
 }) {
   const [screenIdx, setScreenIdx] = useState(0);
   const s = getSurfaceClasses(project.surface);
   const activeImage = project.screens ? project.screens[screenIdx]?.src ?? project.image : project.image;
-  // Asymmetric Apple Bento spans: row 1 (7+5), row 2 (5+7), etc.
   const wide = index % 4 === 0 || index % 4 === 3;
 
   return (
@@ -245,7 +250,7 @@ function BentoCard({
           </span>
           {project.poweredByBeliv && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#7C3AED] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-              <Sparkles className="h-2.5 w-2.5" /> Powered by xBeliv
+              <Sparkles className="h-2.5 w-2.5" /> {copy.poweredFull}
             </span>
           )}
         </div>
@@ -297,13 +302,13 @@ function BentoCard({
             onClick={() => onInspect(project)}
             className={`rounded-full px-4 py-2 text-[12.5px] font-semibold transition-all ${s.btnPrimary}`}
           >
-            Case Study
+            {copy.caseStudy}
           </button>
           <a
             href={project.link}
             target="_blank"
             rel="noreferrer"
-            aria-label={`Open ${project.title}`}
+            aria-label={`${copy.openPrefix} ${project.title}`}
             className={`flex h-9 w-9 items-center justify-center rounded-full transition-all ${s.btnSecondary}`}
           >
             <ArrowUpRight className="h-4 w-4" />
@@ -315,6 +320,10 @@ function BentoCard({
 }
 
 export default function Work() {
+  const { locale, t } = useLocale();
+  const projects = useMemo(() => getProjects(locale), [locale]);
+  const filters = useMemo(() => getProjectFilters(locale), [locale]);
+
   const rootRef = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [viewMode, setViewMode] = useState<"stack" | "bento">("stack");
@@ -322,11 +331,10 @@ export default function Work() {
   const [modalScreen, setModalScreen] = useState(0);
 
   const filteredProjects = useMemo(
-    () => (filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.filter === filter)),
-    [filter]
+    () => (filter === "all" ? projects : projects.filter((p) => p.filter === filter)),
+    [filter, projects]
   );
 
-  // Use Stack View only when viewMode === "stack" and filter === "all"; filtered subsets look best in Bento Grid
   const effectiveMode = filter === "all" ? viewMode : "bento";
 
   useIsoLayoutEffect(() => {
@@ -415,14 +423,13 @@ export default function Work() {
       ctx.revert();
       mm.revert();
     };
-  }, [effectiveMode, filter]);
+  }, [effectiveMode, filter, locale]);
 
   const handleInspect = (p: Project) => {
     setModalScreen(0);
     setSelected(p);
   };
 
-  // Lock background scroll when case study modal is open
   useEffect(() => {
     if (selected) {
       window.lenis?.stop();
@@ -438,27 +445,24 @@ export default function Work() {
           <div>
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-[12px] font-medium text-white/70">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              Case Studies · Verified Production
+              {t.work.badge}
             </div>
             <h2 className="text-[clamp(3rem,8vw,7.25rem)] font-semibold leading-[0.9] tracking-[-0.06em] text-white">
-              Selected
+              {t.work.titleTop}
               <br />
-              <span className="text-white/35">work.</span>
+              <span className="text-white/35">{t.work.titleBottom}</span>
             </h2>
           </div>
 
           <div className="max-w-md">
-            <p className="text-[17px] leading-relaxed text-white/55">
-              Real systems in production with measurable commercial outcomes — custom software, AI agents, and B2B
-              platforms engineered end to end.
-            </p>
+            <p className="text-[17px] leading-relaxed text-white/55">{t.work.subtitle}</p>
             <a
-              href="https://xbeliv.com/client-portfolio"
+              href={`https://xbeliv.com/${locale}/client-portfolio`}
               target="_blank"
               rel="noreferrer"
               className="group mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#a78bfa] transition-colors hover:text-white"
             >
-              Verified portfolio on xBeliv
+              {t.work.xbelivLink}
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
           </div>
@@ -467,8 +471,8 @@ export default function Work() {
         {/* Apple Segmented Filter & View Controls */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-y border-white/[0.08] py-4">
           <div className="flex flex-wrap items-center gap-1.5">
-            {PROJECT_FILTERS.map((f) => {
-              const count = f.id === "all" ? PROJECTS.length : PROJECTS.filter((p) => p.filter === f.id).length;
+            {filters.map((f) => {
+              const count = f.id === "all" ? projects.length : projects.filter((p) => p.filter === f.id).length;
               const isActive = filter === f.id;
               return (
                 <button
@@ -504,7 +508,7 @@ export default function Work() {
                 }`}
               >
                 <Layers className="h-3.5 w-3.5" />
-                Cinema Stack
+                {t.work.cinemaStack}
               </button>
               <button
                 type="button"
@@ -514,7 +518,7 @@ export default function Work() {
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
-                Bento Grid
+                {t.work.bentoGrid}
               </button>
             </div>
           )}
@@ -530,13 +534,14 @@ export default function Work() {
               project={p}
               index={i}
               total={filteredProjects.length}
+              copy={t.work}
               onInspect={handleInspect}
             />
           ))
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
             {filteredProjects.map((p, i) => (
-              <BentoCard key={p.id} project={p} index={i} onInspect={handleInspect} />
+              <BentoCard key={p.id} project={p} index={i} copy={t.work} onInspect={handleInspect} />
             ))}
           </div>
         )}
@@ -560,7 +565,7 @@ export default function Work() {
                   <span>{selected.category}</span>
                   {selected.poweredByBeliv && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#7C3AED] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-                      <Sparkles className="h-2.5 w-2.5" /> Powered by xBeliv
+                      <Sparkles className="h-2.5 w-2.5" /> {t.work.poweredFull}
                     </span>
                   )}
                 </div>
@@ -571,7 +576,7 @@ export default function Work() {
               </div>
               <button
                 type="button"
-                aria-label="Close modal"
+                aria-label={t.work.closeModal}
                 onClick={() => setSelected(null)}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white/70 transition-colors hover:bg-white/15 hover:text-white"
               >
@@ -609,15 +614,21 @@ export default function Work() {
             {/* Challenge / Solution / Impact */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
-                <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-white/40">01 · Challenge</span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-white/40">
+                  {t.work.challengeLabel}
+                </span>
                 <p className="mt-2.5 text-[14.5px] leading-relaxed text-white/75">{selected.challenge}</p>
               </div>
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
-                <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#a78bfa]">02 · Solution</span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#a78bfa]">
+                  {t.work.solutionLabel}
+                </span>
                 <p className="mt-2.5 text-[14.5px] leading-relaxed text-white/75">{selected.solution}</p>
               </div>
               <div className="rounded-2xl border border-[#7C3AED]/30 bg-[#7C3AED]/10 p-5">
-                <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#c4b5fd]">03 · Impact</span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#c4b5fd]">
+                  {t.work.impactLabel}
+                </span>
                 <p className="mt-2.5 text-[14.5px] font-medium leading-relaxed text-white">{selected.impact}</p>
               </div>
             </div>
@@ -625,12 +636,12 @@ export default function Work() {
             {/* Footer */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
               <div className="flex flex-wrap gap-1.5">
-                {selected.tags.map((t) => (
+                {selected.tags.map((tag) => (
                   <span
-                    key={t}
+                    key={tag}
                     className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[12px] text-white/75"
                   >
-                    {t}
+                    {tag}
                   </span>
                 ))}
               </div>
@@ -640,7 +651,7 @@ export default function Work() {
                 rel="noreferrer"
                 className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-[14px] font-semibold text-black transition-colors hover:bg-white/85"
               >
-                Visit {selected.domain}
+                {t.work.visitPrefix} {selected.domain}
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             </div>

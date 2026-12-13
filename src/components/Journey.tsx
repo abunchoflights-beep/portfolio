@@ -3,51 +3,18 @@
 import { ReactNode, useRef } from "react";
 import { Bot, Code2, Cpu, Languages, Terminal } from "lucide-react";
 import { gsap, useIsoLayoutEffect } from "@/lib/gsap";
+import { useLocale } from "./LocaleContext";
 
-const STEPS: { period: string; title: string; icon: ReactNode; description: string; skills: string[] }[] = [
-  {
-    period: "2017",
-    title: "Programming genesis",
-    icon: <Cpu className="h-5 w-5" />,
-    description:
-      "Began my technical journey with C++, HTML, JavaScript and CSS — laying the foundational logic for software development.",
-    skills: ["C++", "HTML & CSS", "JavaScript"],
-  },
-  {
-    period: "2018 — 2023",
-    title: "Modern languages",
-    icon: <Languages className="h-5 w-5" />,
-    description:
-      "A deep dive into linguistic structures, semantics and syntax. Advanced pattern recognition that translates directly into logical thinking.",
-    skills: ["Comparative Linguistics", "Syntax Analysis", "Communication", "Community Management"],
-  },
-  {
-    period: "2019 — 2023",
-    title: "Technical support @ Microsoft",
-    icon: <Terminal className="h-5 w-5" />,
-    description:
-      "Up & Running and Windows support. Wrote Batch scripts to troubleshoot apps, updates and processes, and resolved driver conflicts, file corruption and registry errors over Quick Assist.",
-    skills: ["Batch Scripting", "Windows Internals", "Registry", "Troubleshooting"],
-  },
-  {
-    period: "2023 — 2025",
-    title: "Full-stack foundations",
-    icon: <Code2 className="h-5 w-5" />,
-    description:
-      "Mastered the MERN stack with a focus on structured, scalable architectures. IBM Full Stack Developer certified, with a passion for clean code and intuitive UI/UX.",
-    skills: ["MERN", "TypeScript", "UI/UX Design", "Agile"],
-  },
-  {
-    period: "2025 — Now",
-    title: "AI software architect",
-    icon: <Bot className="h-5 w-5" />,
-    description:
-      "Building autonomous agents and LLM-powered systems, integrating AI into full-stack products — and founding xBeliv.",
-    skills: ["AI Agents", "Prompt Engineering", "RAG Systems", "Automation"],
-  },
-];
+const STEP_ICONS: Record<string, ReactNode> = {
+  genesis: <Cpu className="h-5 w-5" />,
+  languages: <Languages className="h-5 w-5" />,
+  microsoft: <Terminal className="h-5 w-5" />,
+  fullstack: <Code2 className="h-5 w-5" />,
+  ai: <Bot className="h-5 w-5" />,
+};
 
 export default function Journey() {
+  const { t } = useLocale();
   const rootRef = useRef<HTMLElement>(null);
 
   useIsoLayoutEffect(() => {
@@ -114,11 +81,11 @@ export default function Journey() {
       <div id="journey-sheet" className="origin-top overflow-hidden rounded-[40px] bg-[#f5f5f7] text-[#1d1d1f] will-change-transform">
         <div className="mx-auto max-w-[1160px] px-6 py-24 md:px-10 md:py-40">
           <div className="jn-head mb-16 md:mb-24">
-            <span className="text-[13px] font-medium text-[#7C3AED]">Journey</span>
+            <span className="text-[13px] font-medium text-[#7C3AED]">{t.journey.eyebrow}</span>
             <h2 className="mt-3 text-[clamp(2.75rem,7vw,6.5rem)] font-semibold leading-[0.92] tracking-[-0.06em]">
-              From language
+              {t.journey.titleTop}
               <br />
-              <span className="text-black/30">to machine intelligence.</span>
+              <span className="text-black/30">{t.journey.titleBottom}</span>
             </h2>
           </div>
 
@@ -127,9 +94,9 @@ export default function Journey() {
             <div className="absolute bottom-0 left-[5px] top-0 w-px bg-black/[0.08] md:left-[245px]" />
             <div className="jn-progress absolute bottom-0 left-[5px] top-0 w-px origin-top bg-gradient-to-b from-[#7C3AED] via-[#8B6584] to-[#DC2626] md:left-[245px]" />
 
-            {STEPS.map((s) => (
+            {t.journey.steps.map((s) => (
               <div
-                key={s.title}
+                key={s.id}
                 className="j-row relative grid grid-cols-1 gap-4 py-10 pl-10 md:grid-cols-[245px_1fr] md:gap-0 md:py-14 md:pl-0"
               >
                 <span className="j-dot absolute left-0 top-[3.1rem] h-[11px] w-[11px] rounded-full md:left-[240px] md:top-[4.4rem]" />
@@ -139,7 +106,7 @@ export default function Journey() {
                 <div className="md:pl-14">
                   <div className="j-reveal flex items-center gap-4">
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#1d1d1f] shadow-[0_6px_20px_-6px_rgba(0,0,0,0.15)]">
-                      {s.icon}
+                      {STEP_ICONS[s.id]}
                     </span>
                     <h3 className="text-[clamp(1.5rem,2.4vw,2.1rem)] font-semibold tracking-[-0.04em]">{s.title}</h3>
                   </div>
@@ -163,4 +130,3 @@ export default function Journey() {
     </section>
   );
 }
-

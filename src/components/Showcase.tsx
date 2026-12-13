@@ -4,28 +4,20 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Bot, Lock, MessageCircle, Sparkles } from "lucide-react";
 import { gsap, useIsoLayoutEffect } from "@/lib/gsap";
+import { useLocale } from "./LocaleContext";
 
-const PILLARS = [
+const PILLAR_STYLES = [
   {
-    badge: "Instagram · +5",
-    title: "Obsidian Command Bar",
-    body: "Set up autonomous AI workflows in under 60 seconds with zero-latency triage across every incoming DM.",
     bg: "bg-[#121214] text-white border border-white/10",
     sub: "text-white/55",
     pill: "bg-white/10 text-white/80",
   },
   {
-    badge: "Snapchat · +5",
-    title: "Electric Violet Agents",
-    body: "Context-aware agents that remember every contact's history, qualify leads, and draft or send replies automatically.",
     bg: "bg-[#7C3AED] text-white shadow-[0_30px_80px_-20px_rgba(124,58,237,0.55)]",
     sub: "text-white/80",
     pill: "bg-black/20 text-white",
   },
   {
-    badge: "WhatsApp · +10",
-    title: "Pinned Global Threads",
-    body: "Keep high-priority conversations anchored across France, Colombia, USA, UK, Australia, and Spain in one unified view.",
     bg: "bg-[#855E7B] text-white shadow-[0_30px_80px_-20px_rgba(133,94,123,0.5)]",
     sub: "text-white/80",
     pill: "bg-black/20 text-white",
@@ -33,6 +25,7 @@ const PILLARS = [
 ];
 
 export default function Showcase() {
+  const { locale, t } = useLocale();
   const rootRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
 
@@ -159,7 +152,7 @@ export default function Showcase() {
         <div ref={frameRef} className="[transform-style:preserve-3d]">
           <div
             className="sc-device relative origin-[50%_0%] rounded-[24px] border border-white/15 bg-[#141416] p-1.5 shadow-[0_60px_140px_-30px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.06)] will-change-transform md:rounded-[30px] md:p-2.5"
-            data-cursor="Explore"
+            data-cursor={locale === "es" ? "Explorar" : "Explore"}
           >
             <a href="https://xbeliv.com" target="_blank" rel="noreferrer" className="block">
               {/* macOS Studio Window Chrome */}
@@ -172,7 +165,7 @@ export default function Showcase() {
                 <div className="flex items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.05] px-4 py-1 text-[11px] font-medium text-white/65 md:px-20">
                   <Lock className="h-3 w-3 text-emerald-400" />
                   <span>app.xbeliv.com</span>
-                  <span className="hidden text-white/30 sm:inline">— AI CRM Workspace</span>
+                  <span className="hidden text-white/30 sm:inline">{t.showcase.workspaceSubtitle}</span>
                 </div>
                 <div className="hidden items-center gap-1.5 font-mono text-[10px] text-white/40 sm:flex">
                   <span className="rounded-full border border-white/10 px-2 py-0.5">R +2</span>
@@ -206,8 +199,10 @@ export default function Showcase() {
           data-depth="1.15"
           className="sc-chip absolute -left-2 top-[15%] z-20 flex items-center gap-2.5 rounded-2xl border border-black/[0.06] bg-white/95 px-4 py-2.5 text-[13px] font-semibold text-[#1d1d1f] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] backdrop-blur-xl md:-left-14"
         >
-          <span>Inquiries</span>
-          <span className="rounded-full bg-[#DC2626] px-2.5 py-0.5 text-[11px] font-semibold text-white">50 new</span>
+          <span>{t.showcase.chipInquiries}</span>
+          <span className="rounded-full bg-[#DC2626] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            {t.showcase.chipInquiriesCount}
+          </span>
         </div>
 
         <div
@@ -215,7 +210,7 @@ export default function Showcase() {
           className="sc-chip absolute -right-2 top-[12%] z-20 hidden items-center gap-2.5 rounded-2xl border border-white/15 bg-[#121214]/95 px-4 py-2.5 text-[12px] font-medium text-white shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:flex md:-right-12"
         >
           <Sparkles className="h-3.5 w-3.5 text-[#a78bfa]" />
-          <span>Finish setting up your AI — 1 min</span>
+          <span>{t.showcase.chipSetup}</span>
         </div>
 
         <div
@@ -226,8 +221,8 @@ export default function Showcase() {
             <Bot className="h-4 w-4" />
           </span>
           <span className="leading-tight">
-            <span className="block text-[13px] font-semibold">Snapchat &amp; IG Agent</span>
-            <span className="block text-[11px] text-white/75">Replied in 1.8 seconds</span>
+            <span className="block text-[13px] font-semibold">{t.showcase.chipAgentTitle}</span>
+            <span className="block text-[11px] text-white/75">{t.showcase.chipAgentSub}</span>
           </span>
         </div>
 
@@ -239,8 +234,8 @@ export default function Showcase() {
             <MessageCircle className="h-4 w-4" />
           </span>
           <span className="leading-tight">
-            <span className="block text-[13px] font-semibold">WhatsApp Business</span>
-            <span className="block text-[11px] text-white/75">Connected · +10 active chats</span>
+            <span className="block text-[13px] font-semibold">{t.showcase.chipWhatsappTitle}</span>
+            <span className="block text-[11px] text-white/75">{t.showcase.chipWhatsappSub}</span>
           </span>
         </div>
       </div>
@@ -249,40 +244,42 @@ export default function Showcase() {
       <div className="sc-caption mx-auto mt-16 flex max-w-3xl flex-col items-center text-center md:mt-24">
         <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-[12px] font-medium text-[#c4b5fd]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#7C3AED]" />
-          Flagship Product · Founder &amp; Lead Architect
+          {t.showcase.badge}
         </div>
         <h2 className="mt-4 text-[clamp(2rem,4.6vw,3.85rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-white">
-          beliv. One minimalist workspace.{" "}
-          <span className="text-white/40">Every social channel. Autonomous agents that close.</span>
+          {t.showcase.headlinePrefix}{" "}
+          <span className="text-white/40">{t.showcase.headlineMuted}</span>
         </h2>
         <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-white/55">
-          Designed around pure monochrome clarity with electric violet, dusty mauve, and signal crimson accents — built
-          so sales teams can connect Instagram, Snapchat, and WhatsApp in sixty seconds.
+          {t.showcase.description}
         </p>
       </div>
 
       {/* 3-Card xBeliv Palette Pillar Strip */}
       <div className="sc-pillars mx-auto mt-14 grid max-w-[1080px] grid-cols-1 gap-4 md:mt-16 md:grid-cols-3 md:gap-5">
-        {PILLARS.map((p) => (
-          <a
-            key={p.title}
-            href="https://xbeliv.com"
-            target="_blank"
-            rel="noreferrer"
-            className={`sc-pillar group relative flex flex-col justify-between overflow-hidden rounded-[26px] p-7 transition-transform duration-500 hover:-translate-y-1 ${p.bg}`}
-          >
-            <div className="flex items-center justify-between">
-              <span className={`rounded-full px-3 py-1 text-[11px] font-semibold tracking-tight ${p.pill}`}>
-                {p.badge}
-              </span>
-              <ArrowUpRight className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
-            </div>
-            <div className="mt-10">
-              <h3 className="text-[22px] font-semibold tracking-[-0.03em]">{p.title}</h3>
-              <p className={`mt-2 text-[14.5px] leading-relaxed ${p.sub}`}>{p.body}</p>
-            </div>
-          </a>
-        ))}
+        {t.showcase.pillars.map((p, idx) => {
+          const style = PILLAR_STYLES[idx];
+          return (
+            <a
+              key={p.title}
+              href="https://xbeliv.com"
+              target="_blank"
+              rel="noreferrer"
+              className={`sc-pillar group relative flex flex-col justify-between overflow-hidden rounded-[26px] p-7 transition-transform duration-500 hover:-translate-y-1 ${style.bg}`}
+            >
+              <div className="flex items-center justify-between">
+                <span className={`rounded-full px-3 py-1 text-[11px] font-semibold tracking-tight ${style.pill}`}>
+                  {p.badge}
+                </span>
+                <ArrowUpRight className="h-4 w-4 opacity-60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+              </div>
+              <div className="mt-10">
+                <h3 className="text-[22px] font-semibold tracking-[-0.03em]">{p.title}</h3>
+                <p className={`mt-2 text-[14.5px] leading-relaxed ${style.sub}`}>{p.body}</p>
+              </div>
+            </a>
+          );
+        })}
       </div>
     </section>
   );

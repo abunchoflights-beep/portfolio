@@ -1,8 +1,9 @@
 "use client";
 
 import { MouseEvent, useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { Globe } from "lucide-react";
 import { gsap, onIntroDone, scrollToTarget, useIsoLayoutEffect } from "@/lib/gsap";
+import { useLocale } from "./LocaleContext";
 import Magnetic from "./Magnetic";
 
 function Words({ words, gradientLast = false }: { words: string[]; gradientLast?: boolean }) {
@@ -24,6 +25,7 @@ function Words({ words, gradientLast = false }: { words: string[]; gradientLast?
 }
 
 export default function Hero() {
+  const { locale, t, setLocale } = useLocale();
   const rootRef = useRef<HTMLElement>(null);
   const orbsRef = useRef<HTMLDivElement>(null);
 
@@ -103,29 +105,52 @@ export default function Hero() {
 
       {/* Content */}
       <div className="hero-content relative z-10 flex max-w-6xl flex-col items-center text-center will-change-transform">
-        <a
-          href="https://xbeliv.com"
-          target="_blank"
-          rel="noreferrer"
-          className="hero-fade group mb-10 inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-1.5 pr-4 text-[13px] text-white/70 backdrop-blur-xl transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+        {/* Spanish / English Language Switch */}
+        <div
+          role="group"
+          aria-label={t.hero.languageAria}
+          className="hero-fade mb-10 inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] p-1 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl"
         >
-          <span className="rounded-full bg-[#DC2626] px-2.5 py-0.5 text-[11px] font-semibold text-white">New</span>
-          <span>xBeliv AI CRM is live</span>
-          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        </a>
+          <span className="flex items-center pl-2.5 pr-1 text-white/45" aria-hidden>
+            <Globe className="h-3.5 w-3.5 text-[#a78bfa]" />
+          </span>
+          <button
+            type="button"
+            onClick={() => setLocale("en")}
+            aria-pressed={locale === "en"}
+            className={`rounded-full px-3.5 py-1 text-[12px] font-semibold tracking-wide transition-all duration-300 ${
+              locale === "en"
+                ? "bg-white text-black shadow-sm"
+                : "text-white/60 hover:text-white"
+            }`}
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            onClick={() => setLocale("es")}
+            aria-pressed={locale === "es"}
+            className={`rounded-full px-3.5 py-1 text-[12px] font-semibold tracking-wide transition-all duration-300 ${
+              locale === "es"
+                ? "bg-white text-black shadow-sm"
+                : "text-white/60 hover:text-white"
+            }`}
+          >
+            ES
+          </button>
+        </div>
 
         <h1 className="text-[clamp(3.1rem,10vw,9rem)] font-semibold leading-[0.92] tracking-[-0.055em] text-white">
           <span className="block">
-            <Words words={["Software", "that"]} />
+            <Words words={t.hero.headlineTop} />
           </span>
           <span className="block">
-            <Words words={["thinks", "ahead."]} gradientLast />
+            <Words words={t.hero.headlineBottom} gradientLast />
           </span>
         </h1>
 
         <p className="hero-fade mt-9 max-w-xl text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-white/55">
-          I&apos;m <span className="font-medium text-white">David Cicery</span> — a full-stack &amp; AI engineer building
-          production systems, autonomous agents and interfaces people love to use.
+          {t.hero.bioBefore} <span className="font-medium text-white">David Cicery</span> {t.hero.bioAfter}
         </p>
 
         <div className="hero-fade mt-11 flex flex-wrap items-center justify-center gap-3">
@@ -135,7 +160,7 @@ export default function Hero() {
               onClick={(e) => go(e, "#work")}
               className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-[15px] font-medium text-black transition-colors hover:bg-white/85"
             >
-              View my work
+              {t.hero.primaryCta}
             </a>
           </Magnetic>
           <Magnetic>
@@ -144,7 +169,7 @@ export default function Hero() {
               onClick={(e) => go(e, "#contact")}
               className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 bg-white/[0.02] px-7 text-[15px] font-medium text-white backdrop-blur-xl transition-colors hover:border-white/30 hover:bg-white/[0.06]"
             >
-              Get in touch
+              {t.hero.secondaryCta}
             </a>
           </Magnetic>
         </div>
@@ -157,17 +182,17 @@ export default function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
           </span>
-          Available for new projects
+          {t.hero.available}
         </div>
-        <div>Founder · xBeliv</div>
+        <div>{t.hero.founder}</div>
       </div>
       <button
         type="button"
-        aria-label="Scroll down"
+        aria-label={t.hero.scrollAria}
         onClick={(e) => go(e, "#showcase")}
         className="hero-fade absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 text-[11px] uppercase tracking-[0.25em] text-white/40 transition-colors hover:text-white"
       >
-        Scroll
+        {t.hero.scroll}
         <span className="relative h-10 w-px overflow-hidden bg-white/15">
           <span className="animate-scroll-dot absolute left-0 top-0 h-1/3 w-px bg-white" />
         </span>
@@ -175,4 +200,3 @@ export default function Hero() {
     </section>
   );
 }
-

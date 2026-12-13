@@ -2,14 +2,16 @@
 
 import { MouseEvent, useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, onIntroDone, scrollToTarget } from "@/lib/gsap";
-
-const LINKS = [
-  { id: "work", label: "Work" },
-  { id: "about", label: "About" },
-  { id: "journey", label: "Journey" },
-];
+import { useLocale } from "./LocaleContext";
 
 export default function Nav() {
+  const { locale, t } = useLocale();
+  const links = [
+    { id: "work", label: t.nav.work },
+    { id: "about", label: t.nav.about },
+    { id: "journey", label: t.nav.journey },
+  ];
+
   const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -23,8 +25,9 @@ export default function Nav() {
     if (!nav) return;
 
     gsap.set(nav, { yPercent: -160, opacity: 0 });
+    const delay = window.__introDone ? 0.05 : 0.6;
     const offIntro = onIntroDone(() =>
-      gsap.to(nav, { yPercent: 0, opacity: 1, duration: 1.2, ease: "expo.out", delay: 0.6 })
+      gsap.to(nav, { yPercent: 0, opacity: 1, duration: 1.1, ease: "expo.out", delay })
     );
 
     let hidden = false;
@@ -39,9 +42,9 @@ export default function Nav() {
       },
     });
 
-    const sectionTriggers = LINKS.map((l, i) =>
+    const sectionTriggers = ["work", "about", "journey"].map((id, i) =>
       ScrollTrigger.create({
-        trigger: `#${l.id}`,
+        trigger: `#${id}`,
         start: "top 50%",
         end: "bottom 50%",
         onToggle: (self) => self.isActive && setActive(i),
@@ -81,7 +84,7 @@ export default function Nav() {
       return;
     }
     gsap.to(pill, { x: el.offsetLeft, width: el.offsetWidth, opacity: 1, duration: 0.7, ease: "expo.out" });
-  }, [active]);
+  }, [active, locale]);
 
   // Mobile menu
   useEffect(() => {
@@ -133,7 +136,7 @@ export default function Nav() {
                 light ? "bg-black/[0.06]" : "bg-white/[0.12]"
               }`}
             />
-            {LINKS.map((l, i) => (
+            {links.map((l, i) => (
               <a
                 key={l.id}
                 ref={(el) => {
@@ -157,12 +160,12 @@ export default function Nav() {
               light ? "bg-[#1d1d1f] text-white hover:bg-black" : "bg-white text-black hover:bg-white/85"
             }`}
           >
-            Let&apos;s talk
+            {t.nav.letsTalk}
           </a>
 
           <button
             type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             onClick={() => setOpen((o) => !o)}
             className="relative flex h-9 w-9 items-center justify-center rounded-full sm:hidden"
           >
@@ -182,7 +185,7 @@ export default function Nav() {
         style={{ clipPath: "circle(0% at 100% 0%)" }}
       >
         <div className="pointer-events-none absolute left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-[#7C3AED] opacity-25 blur-[100px]" />
-        {[...LINKS, { id: "contact", label: "Contact" }].map((l) => (
+        {[...links, { id: "contact", label: t.nav.contact }].map((l) => (
           <div key={l.id} className="overflow-hidden">
             <a
               href={`#${l.id}`}

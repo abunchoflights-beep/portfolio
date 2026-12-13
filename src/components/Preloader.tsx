@@ -1,11 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { gsap, useIsoLayoutEffect } from "@/lib/gsap";
+import { DICTIONARIES } from "@/data/dictionary";
 
 const WORD = "David Cicery";
 
 export default function Preloader() {
+  const pathname = usePathname();
+  const locale = pathname?.toLowerCase().startsWith("/es") ? "es" : "en";
   const rootRef = useRef<HTMLDivElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const [done, setDone] = useState(false);
@@ -84,7 +88,7 @@ export default function Preloader() {
 
       <div className="pl-meta absolute inset-x-0 bottom-10 mx-auto flex w-[min(420px,80vw)] flex-col gap-3">
         <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">
-          <span>Portfolio — 2026</span>
+          <span>{DICTIONARIES[locale].preloader.subtitle}</span>
           <span ref={countRef}>000</span>
         </div>
         <div className="h-px w-full overflow-hidden bg-white/10">

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from "lucide-react";
 import { gsap, useIsoLayoutEffect } from "@/lib/gsap";
+import { useLocale } from "./LocaleContext";
 import Magnetic from "./Magnetic";
 
 const EMAIL = "davidecicerys@gmail.com";
@@ -14,6 +15,7 @@ const SOCIALS = [
 ];
 
 export default function Contact() {
+  const { t } = useLocale();
   const rootRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -71,8 +73,6 @@ export default function Contact() {
     }
   };
 
-  const title: string[][] = [["Have", "an", "idea?"], ["Let's", "build", "it."]];
-
   return (
     <section id="contact" ref={rootRef} className="relative w-full overflow-hidden px-6 pt-36 md:pt-52">
       <div
@@ -81,12 +81,12 @@ export default function Contact() {
       />
 
       <div className="relative mx-auto flex max-w-5xl flex-col items-center text-center">
-        <span className="ct-fade text-[13px] font-medium text-[#a78bfa]">Contact</span>
+        <span className="ct-fade text-[13px] font-medium text-[#a78bfa]">{t.contact.eyebrow}</span>
         <h2 className="ct-title mt-4 text-[clamp(3rem,9vw,8.5rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-white">
-          {title.map((line, li) => (
+          {t.contact.titleLines.map((line, li) => (
             <span key={li} className="block">
               {line.map((w, wi) => (
-                <span key={w} className="mr-[0.22em] inline-block overflow-hidden pb-[0.14em] align-bottom last:mr-0">
+                <span key={`${w}-${wi}`} className="mr-[0.22em] inline-block overflow-hidden pb-[0.14em] align-bottom last:mr-0">
                   <span className={`ct-word inline-block ${li === 1 ? (wi === line.length - 1 ? "text-gradient pr-[0.06em]" : "text-white") : "text-white/35"}`}>
                     {w}
                   </span>
@@ -96,17 +96,16 @@ export default function Contact() {
           ))}
         </h2>
         <p className="ct-fade mt-8 max-w-xl text-[clamp(1.05rem,1.5vw,1.25rem)] leading-relaxed text-white/55">
-          A 20-minute call to map your bottlenecks and find out, honestly, whether custom software is the highest-return
-          move for your business.
+          {t.contact.description}
         </p>
 
         <div className="ct-fade mt-12 flex flex-wrap items-center justify-center gap-3">
           <Magnetic strength={0.4}>
             <a
-              href={`mailto:${EMAIL}?subject=${encodeURIComponent("Let's build something")}`}
+              href={`mailto:${EMAIL}?subject=${encodeURIComponent(t.contact.mailSubject)}`}
               className="group inline-flex h-14 items-center gap-2 rounded-full bg-white px-8 text-[16px] font-medium text-black transition-colors hover:bg-white/85"
             >
-              Book a call
+              {t.contact.bookCall}
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
             </a>
           </Magnetic>
@@ -117,7 +116,7 @@ export default function Contact() {
               className="inline-flex h-14 items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.03] px-7 text-[15px] font-medium text-white backdrop-blur-xl transition-colors hover:border-white/30 hover:bg-white/[0.07]"
             >
               {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4 text-white/60" />}
-              {copied ? "Copied to clipboard" : EMAIL}
+              {copied ? t.contact.copied : EMAIL}
             </button>
           </Magnetic>
         </div>
@@ -126,7 +125,7 @@ export default function Contact() {
       {/* Footer */}
       <footer className="ct-footer relative mx-auto mt-36 max-w-[1240px] md:mt-52">
         <div className="flex flex-col items-center justify-between gap-6 border-t border-white/10 py-8 text-[13px] text-white/40 md:flex-row">
-          <p>© 2026 David Cicery. All rights reserved.</p>
+          <p>{t.contact.rights}</p>
           <div className="flex items-center gap-2">
             {SOCIALS.map(({ label, href, icon: Icon }) => (
               <a
@@ -141,7 +140,7 @@ export default function Contact() {
               </a>
             ))}
           </div>
-          <p>Designed &amp; engineered by David Cicery · Next.js · GSAP</p>
+          <p>{t.contact.credit}</p>
         </div>
         <div className="overflow-hidden">
           <div

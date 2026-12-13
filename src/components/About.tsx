@@ -2,21 +2,12 @@
 
 import { useRef } from "react";
 import { gsap, useIsoLayoutEffect } from "@/lib/gsap";
-
-const BIO =
-  "I spent years decoding human languages and the internals of Windows at Microsoft. Today I translate business problems into software — designing, engineering and shipping AI-native products end to end, from database schema to the very last micro-interaction.";
-
-const LINES: { k: string; v: string; tone?: "ok" }[] = [
-  { k: "stack", v: "Next.js · React · Node · TypeScript" },
-  { k: "data", v: "PostgreSQL · Supabase · MongoDB" },
-  { k: "ai", v: "Autonomous agents · RAG · Automations" },
-  { k: "motion", v: "GSAP · Framer Motion · Lenis" },
-  { k: "status", v: "Founder @ xBeliv — open to new projects", tone: "ok" },
-];
+import { useLocale } from "./LocaleContext";
 
 const COMMAND = "npx david --profile";
 
 export default function About() {
+  const { t } = useLocale();
   const rootRef = useRef<HTMLElement>(null);
   const cmdRef = useRef<HTMLSpanElement>(null);
 
@@ -78,24 +69,24 @@ export default function About() {
       <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-20">
         <div>
           <div className="ab-head">
-            <span className="text-[13px] font-medium text-[#a78bfa]">About</span>
+            <span className="text-[13px] font-medium text-[#a78bfa]">{t.about.eyebrow}</span>
             <h2 className="mt-3 text-[clamp(2.5rem,5.5vw,4.75rem)] font-semibold leading-[0.98] tracking-[-0.055em] text-white">
-              Linguist turned
+              {t.about.titleTop}
               <br />
-              <span className="text-gradient">engineer.</span>
+              <span className="text-gradient">{t.about.titleBottom}</span>
             </h2>
           </div>
           <p className="ab-bio mt-8 text-[clamp(1.2rem,1.8vw,1.55rem)] font-medium leading-[1.45] tracking-[-0.015em] text-white">
-            {BIO.split(" ").map((w, i) => (
+            {t.about.bio.split(" ").map((w, i) => (
               <span key={i} className="ab-word">
                 {w}{" "}
               </span>
             ))}
           </p>
           <div className="mt-10 flex flex-wrap gap-2">
-            {["Founder · xBeliv", "IBM Full-Stack Certified", "Ex-Microsoft Support", "Modern Languages"].map((t) => (
-              <span key={t} className="rounded-full border border-white/10 px-3.5 py-1.5 text-[13px] text-white/60">
-                {t}
+            {t.about.badges.map((badge) => (
+              <span key={badge} className="rounded-full border border-white/10 px-3.5 py-1.5 text-[13px] text-white/60">
+                {badge}
               </span>
             ))}
           </div>
@@ -121,7 +112,7 @@ export default function About() {
                 </span>
               </div>
               <div className="mt-3 space-y-0.5">
-                {LINES.map((l) => (
+                {t.about.terminalLines.map((l) => (
                   <div key={l.k} className="tm-line flex gap-3">
                     <span className={l.tone === "ok" ? "text-emerald-400" : "text-white/30"}>
                       {l.tone === "ok" ? "✓" : "→"}
@@ -138,4 +129,3 @@ export default function About() {
     </section>
   );
 }
-
