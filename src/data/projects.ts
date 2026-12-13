@@ -59,18 +59,19 @@ export const PROJECTS: Project[] = [
   {
     id: "lacuraduria",
     title: "La Curaduría",
-    category: "Art Marketplace & Payment Gateway",
+    category: "Art Marketplace · RAG AI & Payments",
     filter: "marketplace",
-    tagline: "Contemporary art and electronic culture platform with an integrated payment gateway.",
+    tagline:
+      "Contemporary art marketplace powered by a Hybrid-Search RAG assistant and integrated payment gateway.",
     description:
-      "A full-scale digital marketplace and editorial hub for Bogotá's contemporary art and club scene — interactive catalog, artist profiles, event curation, and embedded checkout.",
+      "A production art marketplace and cultural hub powered by a custom RAG chatbot — combining vector similarity and keyword hybrid search over catalog, artist, and event embeddings alongside an integrated payment gateway.",
     challenge:
-      "Needed a specialized digital platform with secure payment processing to commercialize independent art works, events, and curatorial projects globally.",
+      "Needed a specialized digital marketplace with secure payments plus an intelligent assistant capable of accurately answering visitor questions across events, artist directories, and curatorial listings without hallucinating.",
     solution:
-      "End-to-end web marketplace with an integrated payment gateway, interactive editorial catalog, artist directories, and a collector-optimized checkout flow.",
+      "Engineered an end-to-end Next.js marketplace with embedded checkout and a Retrieval-Augmented Generation (RAG) pipeline — indexing platform data in a vector database with hybrid search (semantic + keyword retrieval) to ground chatbot answers in live context.",
     impact:
-      "Deployed and active in production at lacuraduria.net, processing live art and event transactions daily.",
-    tags: ["Marketplace", "Payment Gateway", "Next.js", "Supabase"],
+      "Live in production at lacuraduria.net — processing real transactions while delivering fast, grounded AI discovery.",
+    tags: ["RAG · Hybrid Search", "Vector DB", "Payment Gateway", "Next.js", "Supabase"],
     image: "/images/lacuraduria.png",
     link: "https://lacuraduria.net",
     domain: "lacuraduria.net",
